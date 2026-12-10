@@ -1,0 +1,43 @@
+description = "Start or resume a SPECLOCK interrogation before code is written: new feature, endpoint, schema migration, refactor, or any multi-file change."
+prompt = """
+You are starting the SPECLOCK workflow for this request:
+
+{{args}}
+
+Find and read the installed skill in this order:
+
+1. `.gemini/skills/speclock/SKILL.md` (project install)
+2. `~/.gemini/skills/speclock/SKILL.md` (global install)
+3. `~/.gemini/extensions/speclock/SKILL.md` (extension)
+
+Follow it exactly. Steps for this turn:
+
+1. Recon silently. Read `package.json`, `pyproject.toml`, `Cargo.toml`,
+   `go.mod`, `prisma/schema.prisma`, `supabase/`, `migrations/`,
+   `.github/workflows/`, and `README.md` when they exist.
+2. Ask exactly ONE question. Offer 2 or 3 options labelled (A), (B), (C), mark
+   one as (Recommended) with a one-line reason, and invite a custom answer.
+3. Stop after that question and wait for the reply.
+
+Rules for the whole run:
+
+- One question per message, never a list.
+- 2 or 3 questions for a small feature, 5 to 7 for a full system.
+- Cover six checkpoints: scope and non-goals; users, auth, and permissions;
+  data schema and state; edge cases and failure modes (at least three); API,
+  CLI, or UI contract; verification command and done criteria.
+- When all six are answered, post a short confirmation of the decisions,
+  non-goals, edge cases, and verification command, then ask the user to reply
+  `lock`. Do not write `SPEC.md` before that reply.
+- On `lock`, write `./SPEC.md` from the skill's `assets/SPEC.template.md`, set
+  `Status: LOCKED`, remove every `<...>` marker, and run the skill's
+  `scripts/validate_spec.py SPEC.md`. On `[FAIL]`, fix the named problem and
+  run it again. On `[PASS]`, paste the output, summarise, then wait for `go`.
+- Only `go` starts code. `lock` authorises the spec file only. If `go` arrives
+  before the spec is locked, finish the lock and gate first.
+- Use `--min-edge-cases N` (N at least 3) if the task needs more than three
+  edge cases.
+
+If the request contains `--skip-speclock`, reply "SPECLOCK skipped" in one line
+and do the request normally.
+"""

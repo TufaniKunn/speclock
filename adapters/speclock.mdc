@@ -1,0 +1,47 @@
+---
+description: Require a validated SPEC.md before multi-file code changes.
+globs:
+alwaysApply: true
+---
+
+# SPECLOCK
+
+A validated spec comes before code. The skill is at
+`.cursor/skills/speclock/SKILL.md` in a project or
+`~/.cursor/skills/speclock/SKILL.md` for a global install; use
+`speclock/SKILL.md` from the checkout otherwise.
+
+## Trigger
+
+Apply to a new feature, app, service, or endpoint; a schema change or
+migration; a refactor across files; any change spanning several files.
+
+Do not apply to a one-line typo or bug fix, an explanation-only question, or a
+prompt that contains `--skip-speclock`.
+
+## Sequence
+
+1. Read the repo first: `package.json`, `pyproject.toml`, `Cargo.toml`,
+   `go.mod`, `prisma/schema.prisma`, `supabase/`, `migrations/`,
+   `.github/workflows/`, `README.md`. Never ask what the code answers.
+2. Ask one question per message. Two or three options as `(A)`, `(B)`, `(C)`,
+   one marked `(Recommended)` with a one-line reason, and leave room for a
+   custom answer.
+3. Cover six checkpoints: scope and non-goals; users, auth, and permissions;
+   data schema and state; edge cases and failure modes (at least three); API,
+   CLI, or UI contract; verification command and done criteria.
+4. When all six are answered, confirm the decisions and ask for `lock`. On
+   `lock`, write `./SPEC.md` from the skill's `assets/SPEC.template.md` with
+   `Status: LOCKED`.
+5. Run the skill's `scripts/validate_spec.py SPEC.md`. Require `[PASS]`; on
+   `[FAIL]`, fix the named problem and run it again.
+6. Summarise the locked spec and wait for `go`. Only `go` starts code.
+
+## Never
+
+- No edits while the gate fails.
+- No `TBD`, `TODO`, `FIXME`, `[FILL...]`, `???`, or unresolved `<...>` markers
+  in a locked spec.
+- No silent change to a locked decision. Confirm it, log it, update the spec,
+  and rerun the gate.
+- No work outside the spec.

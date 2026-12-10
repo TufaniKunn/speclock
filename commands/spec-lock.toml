@@ -1,0 +1,42 @@
+description = "Write SPEC.md from the SPECLOCK template, run validate_spec.py, and lock the spec before any code changes."
+prompt = """
+Lock the SPECLOCK spec for this request:
+
+{{args}}
+
+Target file: `SPEC.md` in the project root, unless the arguments name another
+path.
+
+Find and read the installed skill in this order:
+
+1. `.gemini/skills/speclock/SKILL.md` (project install)
+2. `~/.gemini/skills/speclock/SKILL.md` (global install)
+3. `~/.gemini/extensions/speclock/SKILL.md` (extension)
+
+Steps:
+
+1. If the target file already reads `Status: LOCKED`, do not overwrite it
+   silently. Ask the user to confirm the change, set it to `DRAFT`, add a
+   Decision Log row for the change, and then continue.
+2. Read the skill's `assets/SPEC.template.md`.
+3. Write the target file from it, filled from the conversation:
+   - `Status: LOCKED`
+   - real `Owner:` and `Created:` values
+   - `## Scope`, `## Non-Goals`, `## Auth & Permissions`,
+     `## Data Model & Contracts`, `## Edge Cases`, `## Verification Steps`,
+     `## Decision Log`
+   - at least three edge cases, each with a trigger and a behaviour
+4. Remove every `<...>` marker. Leave no `TBD`, `TODO`, `FIXME`, `[FILL...]`,
+   or `???`, and leave no required section empty.
+5. Run the gate from the skill directory and paste the output verbatim:
+
+       python3 <skill-dir>/scripts/validate_spec.py SPEC.md
+       python <skill-dir>/scripts/validate_spec.py SPEC.md      # Windows
+
+6. On `[FAIL]`, fix the named problem and run again. On `[PASS]`, print at most
+   eight lines: what gets built, the non-goals, the edge cases, and the
+   verification command. Then wait for `go`.
+7. Only `go` starts code, and only what the spec names. Changing a locked
+   decision requires user confirmation, a Decision Log row, an updated spec,
+   and a fresh `[PASS]`.
+"""
